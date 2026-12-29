@@ -27,30 +27,30 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-
-        http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/register").permitAll()
-                .requestMatchers("/login").permitAll()
-                .requestMatchers("/forgot-password","/verify-otp","/reset-password").permitAll()
+    
+        http
+            .cors(Customizer.withDefaults())
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers("/register", "/login").permitAll()
+                .requestMatchers("/forgot-password", "/verify-otp", "/reset-password").permitAll()
                 .requestMatchers("/health").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/citizen/**").hasRole("CITIZEN")
                 .requestMatchers("/officer/**").hasRole("OFFICER")
                 .requestMatchers("/councillor/**").hasRole("COUNCILLOR")
                 .anyRequest().authenticated()
-        );
-        http.csrf(csrf -> csrf.disable());
-        http.cors(Customizer.withDefaults());
-        http.formLogin(form -> form.disable());
-        http.httpBasic(basic -> basic.disable());
-
-        http.addFilterBefore(jwtFilter,UsernamePasswordAuthenticationFilter.class);
-
-        http.sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-
+            )
+            .formLogin(form -> form.disable())
+            .httpBasic(basic -> basic.disable())
+            .sessionManagement(session ->
+                    session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+    
         return http.build();
     }
+
 
     @Bean
     public PasswordEncoder passwordEncoder() {
