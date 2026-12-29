@@ -73,7 +73,7 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(
                 List.of(
                         "http://localhost:5173",
-                        "https://nagarseva-portal.vercel.app"
+                        "https://nagarseva-fullstack-rahulraushan1s-projects.vercel.app/"
                 )
         );
 
